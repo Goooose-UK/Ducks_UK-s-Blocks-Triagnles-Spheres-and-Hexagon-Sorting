@@ -2,51 +2,53 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Ducks_UK's Blocks, Triagnles, Spheres and Hexagon Sorting</title>
   <style>
     * { box-sizing: border-box }
     body {
       margin: 0;
       overflow: hidden;
-      background: #101820;
-      color: #fff;
+      background: #91bfd3;
+      color: white;
       font: 15px system-ui, sans-serif;
     }
     canvas { display: block }
-
-    #hud {
-      position: fixed;
-      inset: 14px 14px auto;
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      pointer-events: none;
-    }
     .panel {
-      background: #101820df;
-      border: 1px solid #ffffff2a;
-      border-radius: 12px;
       padding: 10px 14px;
+      background: #101820df;
+      border: 1px solid #ffffff35;
+      border-radius: 12px;
       box-shadow: 0 5px 20px #0005;
     }
-    #stats { line-height: 1.65 }
+    #hud {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      pointer-events: none;
+      line-height: 1.6;
+    }
     #help {
-      max-width: 320px;
-      text-align: right;
-      color: #d8e5ee;
+      position: fixed;
+      left: 12px;
+      bottom: 12px;
+      z-index: 2;
+      max-width: 360px;
+      color: #e2edf3;
       font-size: 13px;
+      pointer-events: none;
     }
     #shop {
       position: fixed;
-      right: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 235px;
-      max-height: 85vh;
+      z-index: 2;
+      top: 12px;
+      right: 12px;
+      width: 220px;
+      max-height: 48vh;
       overflow: auto;
     }
-    #shop h3 { margin: 0 0 8px }
+    #shop h3 { margin: 0 0 5px }
     button {
       width: 100%;
       margin: 4px 0;
@@ -54,7 +56,7 @@
       border: 0;
       border-radius: 8px;
       background: #ffad42;
-      color: #1c2025;
+      color: #17202a;
       font-weight: 750;
       cursor: pointer;
     }
@@ -62,17 +64,36 @@
     button:disabled { opacity: .5; cursor: not-allowed }
     #message {
       position: fixed;
+      z-index: 3;
+      bottom: 14px;
       left: 50%;
-      bottom: 22px;
       transform: translateX(-50%);
+      max-width: calc(100% - 24px);
       padding: 10px 16px;
       border-radius: 10px;
-      background: #101820df;
-      pointer-events: none;
+      background: #101820e8;
       text-align: center;
+      pointer-events: none;
     }
+    #crosshair {
+      position: fixed;
+      z-index: 2;
+      left: 50%;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    #crosshair::before, #crosshair::after {
+      content: "";
+      position: absolute;
+      background: white;
+      box-shadow: 0 1px 3px #000;
+    }
+    #crosshair::before { width: 14px; height: 2px; top: 6px }
+    #crosshair::after { width: 2px; height: 14px; left: 6px }
 
-    /* Main menu */
     #mainMenu {
       position: fixed;
       inset: 0;
@@ -83,7 +104,7 @@
       background: #101820eF;
     }
     .menu-card {
-      width: min(600px, 100%);
+      width: min(650px, 100%);
       padding: 30px;
       border: 1px solid #ffffff38;
       border-radius: 18px;
@@ -92,27 +113,17 @@
       box-shadow: 0 18px 60px #0008;
     }
     .menu-card h1 {
-      margin: 0 0 24px;
-      font-size: clamp(27px, 6vw, 42px);
+      margin: 0 0 14px;
+      font-size: clamp(26px, 5vw, 42px);
       line-height: 1.15;
     }
-    #startButton {
-      width: auto;
-      min-width: 180px;
-      padding: 12px 26px;
-      font-size: 17px;
-    }
+    .menu-card p { color: #d7e2e9; line-height: 1.5 }
+    #startButton { width: auto; min-width: 180px; padding: 12px 24px; font-size: 17px }
 
-    @media (max-width: 700px) {
-      #shop {
-        top: auto;
-        bottom: 70px;
-        transform: none;
-        width: 190px;
-        max-height: 45vh;
-      }
-      #help { display: none }
-      #hud { right: 215px }
+    @media (max-width: 600px) {
+      #shop { width: 170px; max-height: 42vh }
+      #help { max-width: 180px; font-size: 11px }
+      #hud { max-width: calc(100% - 190px) }
     }
   </style>
 </head>
@@ -120,108 +131,108 @@
   <div id="mainMenu">
     <div class="menu-card">
       <h1>Ducks_UK's Blocks, Triagnles, Spheres and Hexagon Sorting</h1>
+      <p>
+        Sort each shape into the chute with its matching color.
+        Incorrect throws cause 45 extra shapes to rain down onto the pile!
+      </p>
+      <p><b>WASD</b> move · <b>Mouse</b> look · <b>Click</b> pick up / throw · <b>Esc</b> release mouse</p>
       <button id="startButton">Start Game</button>
     </div>
   </div>
 
-  <div id="hud">
-    <div class="panel" id="stats"></div>
-    <div class="panel" id="help">
-      Drag a shape to grab it, then release to throw it down the chute.<br>
-      Click shapes to pick them up. Buy upgrades in the shop.
-    </div>
-  </div>
-
-  <div class="panel" id="shop">
-    <h3>🛠 Shape Shop</h3>
+  <div id="hud" class="panel"></div>
+  <div id="shop" class="panel">
+    <h3>🛠 Shop</h3>
     <div id="upgrades"></div>
   </div>
-
-  <div id="message">Loading the shape yard…</div>
+  <div id="help" class="panel">
+    Aim at a shape and click to carry it. Aim at a color chute and click again to throw.
+    Match the shape's color to the chute!
+  </div>
+  <div id="crosshair"></div>
+  <div id="message">Welcome to the sorting yard!</div>
 
   <script type="module">
     import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
-    const SAVE_KEY = "shape-smasher-save-v1";
-    const COLORS = [0x35d05b, 0xf04444, 0x3488ff, 0xa755df, 0xff9b32];
+    const SAVE_KEY = "ducks-uk-shape-sorting-v2";
+    const COLORS = [
+      { name: "Green", hex: 0x35d05b },
+      { name: "Red", hex: 0xf04444 },
+      { name: "Blue", hex: 0x3488ff },
+      { name: "Purple", hex: 0xa755df },
+      { name: "Orange", hex: 0xff9b32 }
+    ];
     const TYPES = ["Block", "Triangle", "Sphere", "Hexagon"];
+    const TYPE_COLORS = [0x35d05b, 0xf04444, 0x3488ff, 0xa755df, 0xff9b32];
 
     const state = {
       coins: 0,
-      broken: 0,
-      capacity: 1,
+      sorted: 0,
+      mistakes: 0,
       power: 1,
-      tnt: 0,
-      counts: [100, 100, 100, 100]
+      capacity: 1,
+      counts: [80, 80, 80, 80, 80]
     };
 
     try {
       Object.assign(state, JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"));
     } catch {}
-
-    if (!Array.isArray(state.counts) || state.counts.length !== 4) {
-      state.counts = [100, 100, 100, 100];
+    if (!Array.isArray(state.counts) || state.counts.length !== 5) {
+      state.counts = [80, 80, 80, 80, 80];
     }
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x9bc9e6);
-    scene.fog = new THREE.Fog(0x9bc9e6, 34, 90);
+    scene.fog = new THREE.Fog(0x9bc9e6, 38, 105);
 
-    const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 150);
-    camera.position.set(10, 11, 15);
-    camera.lookAt(0, 2, -2);
+    const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 150);
+    camera.rotation.order = "YXZ";
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(innerWidth, innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xe5f5ff, 0x53633b, 2));
-
-    const sun = new THREE.DirectionalLight(0xffffff, 3);
-    sun.position.set(-8, 16, 8);
+    scene.add(new THREE.HemisphereLight(0xe9f7ff, 0x667249, 2.2));
+    const sun = new THREE.DirectionalLight(0xffffff, 2.6);
+    sun.position.set(-12, 25, 12);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     scene.add(sun);
 
-    const ground = new THREE.Mesh(
+    const mat = (color, extra = {}) =>
+      new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...extra });
+
+    const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(100, 100),
-      new THREE.MeshStandardMaterial({ color: 0x5c934f, roughness: 1 })
+      mat(0x62904d)
     );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.2;
-    ground.receiveShadow = true;
-    scene.add(ground);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.12;
+    floor.receiveShadow = true;
+    scene.add(floor);
 
-    // Low-poly terrain around the play yard.
-    for (let i = 0; i < 24; i++) {
-      const mound = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(1 + Math.random() * 2.4, 0),
-        new THREE.MeshStandardMaterial({
-          color: i % 2 ? 0x668d48 : 0x778d55,
-          flatShading: true
-        })
+    // Terrain bumps around the play area.
+    for (let i = 0; i < 34; i++) {
+      const hill = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(1 + Math.random() * 2.6, 0),
+        mat(i % 2 ? 0x6f9650 : 0x7d9560, { flatShading: true })
       );
-
-      const angle = i / 24 * Math.PI * 2;
-      mound.position.set(
-        Math.cos(angle) * (17 + Math.random() * 5),
-        -0.4,
-        Math.sin(angle) * (17 + Math.random() * 5)
-      );
-      mound.scale.y = 0.6 + Math.random();
-      mound.castShadow = true;
-      mound.receiveShadow = true;
-      scene.add(mound);
+      const a = i / 34 * Math.PI * 2;
+      hill.position.set(Math.cos(a) * (17 + Math.random() * 10), -0.35, Math.sin(a) * (17 + Math.random() * 10));
+      hill.scale.y = 0.5 + Math.random();
+      hill.castShadow = true;
+      hill.receiveShadow = true;
+      scene.add(hill);
     }
 
-    const wood = new THREE.MeshStandardMaterial({ color: 0x86522e, roughness: 0.9 });
-    const metal = new THREE.MeshStandardMaterial({ color: 0x3c4c57, roughness: 0.65 });
-
-    function box(x, y, z, sx, sy, sz, material) {
+    const wood = mat(0x83502d);
+    const metal = mat(0x3c4d59, { metalness: 0.2 });
+    function addBox(x, y, z, sx, sy, sz, material) {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material);
       mesh.position.set(x, y, z);
       mesh.castShadow = true;
@@ -230,51 +241,77 @@
       return mesh;
     }
 
-    // Chute and catcher.
-    box(0, 0.15, -5, 4.5, 0.3, 10, metal);
-    box(-2.15, 1.1, -5, 0.25, 2, 10, wood);
-    box(2.15, 1.1, -5, 0.25, 2, 10, wood);
-    box(0, 0.05, -10.2, 4.7, 0.3, 1, metal);
+    // Sorting area and backstop.
+    addBox(0, -0.02, -7, 21, 0.25, 21, mat(0x81846e));
+    addBox(0, 1.2, -17.5, 21, 2.5, 0.4, wood);
 
-    // Shop stall.
-    box(6, 1, 1, 4, 0.3, 2, wood);
-    box(6, 2.3, 1.8, 0.25, 2.5, 0.25, wood);
-    box(8, 2.3, 1.8, 0.25, 2.5, 0.25, wood);
-    box(6, 3.5, 1.8, 4.4, 0.25, 0.3, wood);
+    // Five wide, colored target bins. Each bin has its own floor and side walls.
+    const chutes = [];
+    const binWidth = 3.55;
+    const binGap = 0.22;
+    const totalWidth = 5 * binWidth + 4 * binGap;
+    const startX = -totalWidth / 2 + binWidth / 2;
 
-    const awning = box(
-      6, 3.35, 1, 4.5, 0.25, 2.3,
-      new THREE.MeshStandardMaterial({ color: 0xd8483f })
-    );
-    awning.rotation.z = -0.12;
+    for (let i = 0; i < 5; i++) {
+      const x = startX + i * (binWidth + binGap);
+      const color = COLORS[i].hex;
+      const trimMat = mat(color, { emissive: color, emissiveIntensity: 0.15 });
+      addBox(x, 0.18, -13, binWidth, 0.35, 4.5, metal);
+      addBox(x, 0.72, -15.05, binWidth, 1.1, 0.22, trimMat);
+      addBox(x - binWidth / 2, 0.72, -13, 0.18, 1.1, 4.2, trimMat);
+      addBox(x + binWidth / 2, 0.72, -13, 0.18, 1.1, 4.2, trimMat);
+
+      const label = new THREE.Mesh(
+        new THREE.BoxGeometry(binWidth - 0.25, 0.42, 0.12),
+        mat(color, { emissive: color, emissiveIntensity: 0.3 })
+      );
+      label.position.set(x, 1.42, -15.02);
+      scene.add(label);
+
+      chutes.push({
+        index: i,
+        x,
+        minX: x - binWidth / 2 + 0.13,
+        maxX: x + binWidth / 2 - 0.13,
+        minZ: -15.1,
+        maxZ: -10.75,
+        color
+      });
+    }
+
+    // Shop stall off to the side.
+    addBox(14, 0.6, -1, 4, 0.25, 3, wood);
+    addBox(12.2, 2, 0, 0.22, 3, 0.22, wood);
+    addBox(15.8, 2, 0, 0.22, 3, 0.22, wood);
+    addBox(14, 3.5, 0, 4.1, 0.22, 0.22, wood);
+    addBox(14, 3.28, -0.8, 4.2, 0.25, 2.3, mat(0xd8483f));
 
     const sign = new THREE.Mesh(
-      new THREE.BoxGeometry(2.4, 0.65, 0.15),
-      new THREE.MeshStandardMaterial({ color: 0xffd258 })
+      new THREE.BoxGeometry(2.9, 0.65, 0.15),
+      mat(0xffd258)
     );
-    sign.position.set(6, 2.65, 1.63);
+    sign.position.set(14, 2.45, 0.05);
     scene.add(sign);
 
-    const objects = [];
-
-    const geometries = [
-      () => new THREE.BoxGeometry(0.75, 0.75, 0.75),
-      () => new THREE.ConeGeometry(0.48, 0.9, 3),
-      () => new THREE.SphereGeometry(0.43, 12, 9),
-      () => new THREE.CylinderGeometry(0.43, 0.43, 0.72, 6)
+    // Shape factories. Shape color determines its correct chute.
+    const geometryFor = [
+      () => new THREE.BoxGeometry(0.7, 0.7, 0.7),
+      () => new THREE.ConeGeometry(0.45, 0.9, 3),
+      () => new THREE.SphereGeometry(0.4, 14, 10),
+      () => new THREE.CylinderGeometry(0.42, 0.42, 0.72, 6)
     ];
 
-    function makeObject(type, colorIndex, x, y, z) {
-      const material = new THREE.MeshStandardMaterial({
-        color: COLORS[colorIndex],
-        roughness: 0.56,
-        metalness: 0.04,
-        flatShading: type !== 2
-      });
+    const objects = [];
+    let held = null;
 
-      const mesh = new THREE.Mesh(geometries[type](), material);
+    function makeObject(type, colorIndex, x, y, z) {
+      const color = COLORS[colorIndex].hex;
+      const mesh = new THREE.Mesh(
+        geometryFor[type](),
+        mat(color, { flatShading: type !== 2 })
+      );
       mesh.position.set(x, y, z);
-      mesh.rotation.set(Math.random() * 0.4, Math.random() * 3, Math.random() * 0.4);
+      mesh.rotation.set(Math.random() * 0.5, Math.random() * 6, Math.random() * 0.5);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       scene.add(mesh);
@@ -283,312 +320,374 @@
         mesh,
         type,
         colorIndex,
-        vel: new THREE.Vector3(),
+        radius: type === 2 ? 0.42 : 0.5,
+        velocity: new THREE.Vector3(),
         spin: new THREE.Vector3(),
-        radius: type === 2 ? 0.43 : type === 1 ? 0.48 : 0.52,
         held: false,
-        alive: true
+        alive: true,
+        age: 0
       };
-
       objects.push(object);
       return object;
     }
 
-    // Start with 400 shapes: 100 of each type.
+    // Exactly 400 starting shapes: 80 of each color.
     for (let i = 0; i < 400; i++) {
-      const type = Math.floor(i / 100);
-      const colorIndex = i % COLORS.length;
-      const x = (Math.random() - 0.5) * 9;
-      const z = 3 + Math.random() * 6;
-      const y = 0.55 + Math.floor((i % 35) / 7) * 0.85;
+      const colorIndex = i % 5;
+      const type = Math.floor(Math.random() * 4);
+      const x = (Math.random() - 0.5) * 11;
+      const z = 1 + Math.random() * 8;
+      const y = 0.5 + Math.floor(Math.random() * 5) * 0.78;
       makeObject(type, colorIndex, x, y, z);
     }
 
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-    const hitPoint = new THREE.Vector3();
+    const player = {
+      position: new THREE.Vector3(0, 1.75, 10),
+      yaw: 0,
+      pitch: -0.05,
+      speed: 8
+    };
+    const keys = new Set();
+    let gameStarted = false;
+    let pointerLocked = false;
+    let lastShot = null;
 
-    let selected = null;
-    let dragging = false;
-    let previousPointer = null;
-    const throwVelocity = new THREE.Vector3();
-    let lastTime = performance.now();
-
-    function pick(event) {
-      pointer.x = event.clientX / innerWidth * 2 - 1;
-      pointer.y = -(event.clientY / innerHeight) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-
-      const availableMeshes = objects
-        .filter(object => object.alive && !object.held)
-        .map(object => object.mesh);
-
-      const hits = raycaster.intersectObjects(availableMeshes);
-      if (!hits.length) return;
-
-      selected = objects.find(object => object.mesh === hits[0].object);
-      if (!selected) return;
-
-      selected.held = true;
-      dragging = true;
-      selected.vel.set(0, 0, 0);
-      selected.mesh.material.emissive.setHex(0x333333);
-
-      previousPointer = {
-        x: event.clientX,
-        y: event.clientY,
-        time: performance.now()
-      };
-      throwVelocity.set(0, 0, 0);
-
-      if (renderer.domElement.setPointerCapture) {
-        renderer.domElement.setPointerCapture(event.pointerId);
-      }
-      event.preventDefault();
+    function updateCamera() {
+      camera.position.copy(player.position);
+      camera.rotation.set(player.pitch, player.yaw, 0, "YXZ");
     }
 
-    renderer.domElement.addEventListener("pointerdown", pick);
+    function direction() {
+      const result = new THREE.Vector3();
+      camera.getWorldDirection(result);
+      return result.normalize();
+    }
 
-    renderer.domElement.addEventListener("pointermove", event => {
-      if (!dragging || !selected) return;
-
-      pointer.x = event.clientX / innerWidth * 2 - 1;
-      pointer.y = -(event.clientY / innerHeight) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-
-      if (raycaster.ray.intersectPlane(dragPlane, hitPoint)) {
-        selected.mesh.position.set(
-          THREE.MathUtils.clamp(hitPoint.x, -3.2, 3.2),
-          Math.max(0.7, hitPoint.y),
-          Math.min(4.5, hitPoint.z)
-        );
+    document.addEventListener("keydown", event => {
+      keys.add(event.code);
+      if (["KeyW", "KeyA", "KeyS", "KeyD", "Space"].includes(event.code)) {
+        event.preventDefault();
       }
+    });
+    document.addEventListener("keyup", event => keys.delete(event.code));
 
-      const now = performance.now();
-      if (previousPointer) {
-        const dt = Math.max(0.012, (now - previousPointer.time) / 1000);
-
-        throwVelocity.set(
-          (event.clientX - previousPointer.x) * 0.018 / dt,
-          (previousPointer.y - event.clientY) * 0.014 / dt,
-          -Math.max(3, Math.abs(event.movementY || 3) * 0.12 / dt)
-        );
-        throwVelocity.clampLength(0, 15);
+    renderer.domElement.addEventListener("click", () => {
+      if (gameStarted && !pointerLocked && !held) {
+        renderer.domElement.requestPointerLock?.();
       }
-
-      previousPointer = {
-        x: event.clientX,
-        y: event.clientY,
-        time: now
-      };
     });
 
-    function release() {
-      if (!selected) return;
+    document.addEventListener("pointerlockchange", () => {
+      pointerLocked = document.pointerLockElement === renderer.domElement;
+    });
 
-      selected.held = false;
-      selected.mesh.material.emissive.setHex(0);
+    document.addEventListener("mousemove", event => {
+      if (!pointerLocked || !gameStarted) return;
+      player.yaw -= event.movementX * 0.0022;
+      player.pitch -= event.movementY * 0.0022;
+      player.pitch = THREE.MathUtils.clamp(player.pitch, -1.25, 1.1);
+      updateCamera();
+    });
 
-      const multiplier = state.power * (state.tnt ? 1.15 : 1);
-      selected.vel.copy(throwVelocity).multiplyScalar(multiplier);
-      selected.vel.z = Math.min(selected.vel.z, -5 * multiplier);
-      selected.spin.set(Math.random() * 8, Math.random() * 8, Math.random() * 8);
+    const raycaster = new THREE.Raycaster();
+    const screenCenter = new THREE.Vector2(0, 0);
 
-      selected = null;
-      dragging = false;
-      previousPointer = null;
+    function aimedObject() {
+      raycaster.setFromCamera(screenCenter, camera);
+      const meshes = objects
+        .filter(object => object.alive && !object.held)
+        .map(object => object.mesh);
+      const hits = raycaster.intersectObjects(meshes, false);
+      if (!hits.length || hits[0].distance > 8) return null;
+      return objects.find(object => object.mesh === hits[0].object) || null;
     }
 
-    addEventListener("pointerup", release);
-    addEventListener("pointercancel", release);
+    function getTargetChute(origin, dir) {
+      if (dir.z >= -0.05) return null;
+      const t = (-12.5 - origin.z) / dir.z;
+      if (t <= 0 || t > 35) return null;
+      const xAtBin = origin.x + dir.x * t;
+      return chutes.find(chute => xAtBin >= chute.minX && xAtBin <= chute.maxX) || null;
+    }
+
+    function showMessage(text, delay = 2200) {
+      const message = document.querySelector("#message");
+      message.textContent = text;
+      clearTimeout(showMessage.timer);
+      showMessage.timer = setTimeout(() => {
+        message.textContent = held
+          ? "Carrying a shape — aim at a chute and click to throw."
+          : "Aim at a shape and click to pick it up.";
+      }, delay);
+    }
+
+    function addRainOfObjects() {
+      const count = 45;
+      for (let i = 0; i < count; i++) {
+        const type = Math.floor(Math.random() * 4);
+        const colorIndex = Math.floor(Math.random() * COLORS.length);
+        const x = (Math.random() - 0.5) * 13;
+        const z = -1 + Math.random() * 11;
+        const y = 11 + Math.random() * 19;
+        const object = makeObject(type, colorIndex, x, y, z);
+        object.velocity.set((Math.random() - 0.5) * 2, -1 - Math.random() * 3, (Math.random() - 0.5) * 2);
+        object.spin.set(Math.random() * 5, Math.random() * 5, Math.random() * 5);
+        object.age = -Math.random() * 1.5;
+      }
+    }
+
+    function throwHeld() {
+      if (!held) return;
+
+      const object = held;
+      const origin = camera.position.clone();
+      const dir = direction();
+      const target = getTargetChute(origin, dir);
+      const velocity = dir.multiplyScalar(18 * state.power);
+      object.held = false;
+      object.mesh.visible = true;
+      object.mesh.position.copy(origin).addScaledVector(velocity.clone().normalize(), 1.2);
+      object.velocity.copy(velocity);
+      object.spin.set(Math.random() * 8, Math.random() * 8, Math.random() * 8);
+      held = null;
+
+      lastShot = {
+        object,
+        targetIndex: target ? target.index : -1,
+        timer: 0
+      };
+
+      showMessage(target
+        ? `Thrown toward the ${COLORS[target.index].name} chute!`
+        : "No chute targeted — try aiming at a colored bin.");
+    }
+
+    function handleClick() {
+      if (!gameStarted) return;
+
+      if (held) {
+        throwHeld();
+        return;
+      }
+
+      const object = aimedObject();
+      if (!object) {
+        if (!pointerLocked) renderer.domElement.requestPointerLock?.();
+        return;
+      }
+
+      held = object;
+      object.held = true;
+      object.velocity.set(0, 0, 0);
+      object.mesh.visible = false;
+      showMessage(`Picked up ${COLORS[object.colorIndex].name} ${TYPES[object.type]}. Aim at its matching chute and click.`);
+    }
+
+    renderer.domElement.addEventListener("mousedown", event => {
+      if (event.button !== 0) return;
+      handleClick();
+    });
 
     function save() {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch {}
     }
 
     const upgrades = [
-      { id: "capacity", name: "Bigger carry — carry more", base: 30 },
-      { id: "power", name: "Throw power", base: 45 },
-      { id: "tnt", name: "TNT sticks — smash bonus", base: 80 }
+      { id: "power", name: "Throw power", base: 35 },
+      { id: "capacity", name: "Carry range", base: 50 }
     ];
 
-    function price(id, base) {
-      let level = 0;
-      if (id === "capacity") level = state.capacity - 1;
-      if (id === "power") level = Math.round((state.power - 1) / 0.35);
-      if (id === "tnt") level = state.tnt;
-      return Math.round(base * Math.pow(1.7, Math.max(0, level)));
+    function upgradeCost(upgrade) {
+      const level = upgrade.id === "power"
+        ? Math.round((state.power - 1) / 0.3)
+        : state.capacity - 1;
+      return Math.round(upgrade.base * Math.pow(1.65, Math.max(0, level)));
     }
 
     function drawUI() {
-      const total = state.counts.reduce((sum, count) => sum + count, 0);
-
-      document.querySelector("#stats").innerHTML =
-        `🪙 ${state.coins} coins &nbsp; | &nbsp; 💥 ${state.broken} smashed<br>` +
-        `📦 ${total} shapes left &nbsp; | &nbsp; ✋ Carry ${state.capacity}`;
+      const total = state.counts.reduce((a, b) => a + b, 0);
+      document.querySelector("#hud").innerHTML =
+        `🪙 ${state.coins} coins<br>` +
+        `✅ Sorted: ${state.sorted} &nbsp; ❌ Wrong: ${state.mistakes}<br>` +
+        `📦 Shapes remaining: ${total} &nbsp; | &nbsp; In yard: ${objects.filter(o => o.alive).length}`;
 
       const root = document.querySelector("#upgrades");
       root.innerHTML = "";
-
       for (const upgrade of upgrades) {
-        const cost = price(upgrade.id, upgrade.base);
+        const cost = upgradeCost(upgrade);
         const button = document.createElement("button");
-
         button.textContent = `${upgrade.name} — ${cost} coins`;
         button.disabled = state.coins < cost;
-
         button.onclick = () => {
           if (state.coins < cost) return;
-
           state.coins -= cost;
+          if (upgrade.id === "power") state.power += 0.3;
           if (upgrade.id === "capacity") state.capacity++;
-          if (upgrade.id === "power") state.power += 0.35;
-          if (upgrade.id === "tnt") state.tnt++;
-
           save();
           drawUI();
-          say(upgrade.id === "tnt"
-            ? "TNT unlocked! Throws now smash a wider batch."
-            : "Upgrade purchased!");
+          showMessage("Upgrade purchased!");
         };
-
         root.appendChild(button);
       }
     }
 
-    let messageTimer;
+    function landShot(shot) {
+      const object = shot.object;
+      if (!object.alive) return;
 
-    function say(text) {
-      const element = document.querySelector("#message");
-      element.textContent = text;
-      clearTimeout(messageTimer);
+      // A throw counts as a chute attempt when it reaches the sorting-bin area.
+      if (object.mesh.position.z > -10.3 || object.mesh.position.y > 3) return;
 
-      messageTimer = setTimeout(() => {
-        element.textContent = "Grab a shape and throw it down the chute!";
-      }, 2200);
+      const rightChute = shot.targetIndex === object.colorIndex;
+      if (rightChute) {
+        object.alive = false;
+        scene.remove(object.mesh);
+        state.counts[object.colorIndex] = Math.max(0, state.counts[object.colorIndex] - 1);
+        state.sorted++;
+        state.coins += 5;
+        showMessage(`Correct! ${COLORS[object.colorIndex].name} shape sorted! +5 coins`);
+      } else {
+        state.mistakes++;
+        state.coins = Math.max(0, state.coins - 2);
+        addRainOfObjects();
+        showMessage("Wrong chute! 45 more shapes are raining down onto the pile! 😱", 3000);
+      }
+
+      lastShot = null;
+      save();
     }
 
-    // Lightweight custom physics: gravity, drag, bouncing and collisions.
-    function step(dt) {
-      const active = objects.filter(object => object.alive && !object.held);
+    function physics(dt) {
+      for (const object of objects) {
+        if (!object.alive || object.held) continue;
+        object.age += dt;
 
-      for (const object of active) {
-        object.vel.y -= 12 * dt;
-        object.vel.multiplyScalar(Math.pow(0.992, dt * 60));
-        object.mesh.position.addScaledVector(object.vel, dt);
+        object.velocity.y -= 13 * dt;
+        object.velocity.multiplyScalar(Math.pow(0.995, dt * 60));
+        object.mesh.position.addScaledVector(object.velocity, dt);
 
         object.mesh.rotation.x += object.spin.x * dt;
         object.mesh.rotation.y += object.spin.y * dt;
         object.mesh.rotation.z += object.spin.z * dt;
 
-        const position = object.mesh.position;
-        const radius = object.radius;
-
-        if (position.y < radius) {
-          position.y = radius;
-          if (Math.abs(object.vel.y) > 1.55) object.vel.y *= -0.34;
-          else object.vel.y = 0;
-          object.vel.x *= 0.82;
-          object.vel.z *= 0.82;
+        const p = object.mesh.position;
+        if (p.y < object.radius) {
+          p.y = object.radius;
+          if (Math.abs(object.velocity.y) > 1) object.velocity.y *= -0.27;
+          else object.velocity.y = 0;
+          object.velocity.x *= 0.86;
+          object.velocity.z *= 0.86;
         }
 
-        if (position.z < -9.65 && position.y < 2.1) {
-          position.z = -9.65;
-          object.vel.z = Math.abs(object.vel.z) * 0.38;
-        }
+        // Keep objects inside the main yard.
+        p.x = THREE.MathUtils.clamp(p.x, -19, 19);
+        p.z = THREE.MathUtils.clamp(p.z, -19, 17);
 
-        if (position.z > 4.6) {
-          position.z = 4.6;
-          object.vel.z *= -0.35;
-        }
+        // Simple pile collisions: objects bounce and settle against nearby shapes.
+        for (let i = 0; i < 3; i++) {
+          const nearby = objects;
+          for (const other of nearby) {
+            if (other === object || !other.alive || other.held) continue;
+            const delta = object.mesh.position.clone().sub(other.mesh.position);
+            const minDist = object.radius + other.radius;
+            const d2 = delta.lengthSq();
+            if (d2 <= 0 || d2 >= minDist * minDist) continue;
 
-        if (position.x < -1.85 && position.z < -0.1 && position.z > -9.8) {
-          position.x = -1.85;
-          object.vel.x = Math.abs(object.vel.x) * 0.42;
-        }
-
-        if (position.x > 1.85 && position.z < -0.1 && position.z > -9.8) {
-          position.x = 1.85;
-          object.vel.x = -Math.abs(object.vel.x) * 0.42;
-        }
-
-        if (object.vel.length() > 4 && position.z < -3 && position.y < 3) {
-          const nearby = active.filter(other =>
-            other !== object &&
-            other.alive &&
-            other.mesh.position.distanceToSquared(position) <
-              (radius + other.radius) ** 2
-          );
-
-          const smashCount = state.tnt ? 1 + Math.min(5, state.tnt) : 1;
-
-          for (const other of nearby.slice(0, smashCount)) {
-            other.alive = false;
-            scene.remove(other.mesh);
-            state.counts[other.type] = Math.max(0, state.counts[other.type] - 1);
-            state.broken++;
-            state.coins += state.tnt ? 3 : 1;
+            const d = Math.sqrt(d2);
+            const normal = delta.multiplyScalar(1 / d);
+            const overlap = minDist - d;
+            object.mesh.position.addScaledVector(normal, overlap * 0.55);
+            if (normal.y > 0.35 && object.velocity.y < 0) {
+              object.velocity.y *= -0.18;
+              if (Math.abs(object.velocity.y) < 0.6) object.velocity.y = 0;
+            } else {
+              object.velocity.addScaledVector(normal, 0.12);
+            }
           }
+        }
+
+        // Remove settled objects that have fallen far outside play.
+        if (p.y < -20) {
+          object.alive = false;
+          scene.remove(object.mesh);
         }
       }
 
-      // Pairwise sphere approximation for shape collisions.
-      for (let i = 0; i < active.length; i++) {
-        const a = active[i];
-        if (!a.alive || a.mesh.position.z < -0.2) continue;
-
-        for (let j = i + 1; j < active.length; j++) {
-          const b = active[j];
-          if (!b.alive || b.mesh.position.z < -0.2) continue;
-
-          const delta = b.mesh.position.clone().sub(a.mesh.position);
-          const minDistance = a.radius + b.radius;
-          const distanceSquared = delta.lengthSq();
-
-          if (distanceSquared > 0 && distanceSquared < minDistance * minDistance) {
-            const distance = Math.sqrt(distanceSquared);
-            const normal = delta.multiplyScalar(1 / distance);
-            const overlap = (minDistance - distance) * 0.5;
-
-            a.mesh.position.addScaledVector(normal, -overlap);
-            b.mesh.position.addScaledVector(normal, overlap);
-
-            const closingSpeed = b.vel.clone().sub(a.vel).dot(normal);
-            if (closingSpeed < 0) {
-              a.vel.addScaledVector(normal, closingSpeed * 0.48);
-              b.vel.addScaledVector(normal, -closingSpeed * 0.48);
-            }
-          }
+      if (lastShot) {
+        lastShot.timer += dt;
+        if (lastShot.timer > 0.45 &&
+            lastShot.object.mesh.position.z < -10.3) {
+          landShot(lastShot);
+        } else if (lastShot.timer > 5) {
+          lastShot = null;
         }
       }
     }
 
-    function animate() {
-      requestAnimationFrame(animate);
+    function updatePlayer(dt) {
+      if (!gameStarted) return;
 
-      const now = performance.now();
-      const dt = Math.min(0.032, (now - lastTime) / 1000);
-      lastTime = now;
+      const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+      const right = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
+      const movement = new THREE.Vector3();
 
-      step(dt);
-      renderer.render(scene, camera);
-      drawUI();
+      if (keys.has("KeyW")) movement.add(forward);
+      if (keys.has("KeyS")) movement.sub(forward);
+      if (keys.has("KeyD")) movement.add(right);
+      if (keys.has("KeyA")) movement.sub(right);
 
-      if (Math.floor(now / 5000) !== Math.floor((now - dt * 1000) / 5000)) {
-        save();
+      if (movement.lengthSq() > 0) {
+        movement.normalize().multiplyScalar(player.speed * dt);
+        player.position.add(movement);
+      }
+
+      player.position.x = THREE.MathUtils.clamp(player.position.x, -20, 20);
+      player.position.z = THREE.MathUtils.clamp(player.position.z, -5, 20);
+
+      // Keep the player above the terrain and outside the sorting bins.
+      player.position.y = 1.75;
+      updateCamera();
+
+      if (held) {
+        held.mesh.position.copy(camera.position).addScaledVector(direction(), 1.35);
+        held.mesh.rotation.set(player.pitch * 0.5, player.yaw, 0);
       }
     }
 
     document.querySelector("#startButton").addEventListener("click", () => {
+      gameStarted = true;
       document.querySelector("#mainMenu").remove();
+      updateCamera();
+      renderer.domElement.requestPointerLock?.();
+      showMessage("WASD to move. Click a shape, aim at its matching chute, then click again.");
     });
 
-    drawUI();
-    animate();
-    document.querySelector("#message").textContent =
-      "Grab a shape and throw it down the chute!";
+    let previousTime = performance.now();
+    let uiTime = 0;
 
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.03, Math.max(0, (now - previousTime) / 1000));
+      previousTime = now;
+
+      updatePlayer(dt);
+      physics(dt);
+      renderer.render(scene, camera);
+
+      uiTime += dt;
+      if (uiTime > 0.25) {
+        drawUI();
+        uiTime = 0;
+      }
+
+      if (Math.floor(now / 5000) !== Math.floor((now - dt * 1000) / 5000)) save();
+    }
+
+    updateCamera();
+    drawUI();
+    requestAnimationFrame(animate);
     addEventListener("beforeunload", save);
 
     addEventListener("resize", () => {
