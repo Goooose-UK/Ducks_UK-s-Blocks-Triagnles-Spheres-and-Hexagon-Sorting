@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ducks_UK's Blocks, Triagnles, Spheres and Hexagon Sorting</title>
   <style>
     * { box-sizing: border-box }
@@ -14,62 +14,75 @@
       font: 15px system-ui, sans-serif;
     }
     canvas { display: block }
-    .panel {
-      padding: 10px 14px;
-      background: #101820df;
-      border: 1px solid #ffffff35;
-      border-radius: 12px;
-      box-shadow: 0 5px 20px #0005;
-    }
+
     #hud {
       position: fixed;
-      top: 12px;
-      left: 12px;
       z-index: 2;
+      top: 16px;
+      left: 16px;
+      min-width: 205px;
+      padding: 13px 16px;
+      border: 1px solid #ffffff30;
+      border-radius: 12px;
+      background: #101820dc;
+      box-shadow: 0 8px 28px #0003;
+      line-height: 1.7;
       pointer-events: none;
-      line-height: 1.6;
     }
+    #hud strong { color: #ffd079 }
     #help {
       position: fixed;
-      left: 12px;
-      bottom: 12px;
       z-index: 2;
-      max-width: 360px;
-      color: #e2edf3;
+      left: 16px;
+      bottom: 16px;
+      max-width: 350px;
+      padding: 12px 15px;
+      border: 1px solid #ffffff30;
+      border-radius: 12px;
+      background: #101820dc;
+      color: #e1ebf0;
       font-size: 13px;
+      line-height: 1.55;
       pointer-events: none;
     }
     #shop {
       position: fixed;
       z-index: 2;
-      top: 12px;
-      right: 12px;
+      top: 16px;
+      right: 16px;
       width: 220px;
-      max-height: 48vh;
-      overflow: auto;
+      padding: 13px;
+      border: 1px solid #ffffff30;
+      border-radius: 12px;
+      background: #101820dc;
+      box-shadow: 0 8px 28px #0003;
     }
-    #shop h3 { margin: 0 0 5px }
+    #shop h3 { margin: 0 0 6px; font-size: 15px }
     button {
       width: 100%;
       margin: 4px 0;
-      padding: 9px;
-      border: 0;
+      padding: 9px 10px;
+      border: 1px solid #ffffff2a;
       border-radius: 8px;
-      background: #ffad42;
-      color: #17202a;
+      background: #ffb84d;
+      color: #19232c;
+      font: inherit;
+      font-size: 13px;
       font-weight: 750;
       cursor: pointer;
+      transition: background .15s, transform .15s;
     }
-    button:hover { background: #ffd079 }
-    button:disabled { opacity: .5; cursor: not-allowed }
+    button:hover { background: #ffd17d; transform: translateY(-1px) }
+    button:disabled { opacity: .45; cursor: not-allowed; transform: none }
     #message {
       position: fixed;
       z-index: 3;
-      bottom: 14px;
       left: 50%;
+      bottom: 18px;
       transform: translateX(-50%);
       max-width: calc(100% - 24px);
       padding: 10px 16px;
+      border: 1px solid #ffffff30;
       border-radius: 10px;
       background: #101820e8;
       text-align: center;
@@ -80,19 +93,20 @@
       z-index: 2;
       left: 50%;
       top: 50%;
-      width: 14px;
-      height: 14px;
+      width: 16px;
+      height: 16px;
       transform: translate(-50%, -50%);
       pointer-events: none;
     }
     #crosshair::before, #crosshair::after {
       content: "";
       position: absolute;
+      border-radius: 2px;
       background: white;
-      box-shadow: 0 1px 3px #000;
+      box-shadow: 0 1px 4px #000a;
     }
-    #crosshair::before { width: 14px; height: 2px; top: 6px }
-    #crosshair::after { width: 2px; height: 14px; left: 6px }
+    #crosshair::before { width: 16px; height: 2px; top: 7px }
+    #crosshair::after { width: 2px; height: 16px; left: 7px }
 
     #mainMenu {
       position: fixed;
@@ -101,29 +115,35 @@
       display: grid;
       place-items: center;
       padding: 16px;
-      background: #101820eF;
+      background: linear-gradient(135deg, #101820f5, #152b39ed);
     }
     .menu-card {
       width: min(650px, 100%);
-      padding: 30px;
-      border: 1px solid #ffffff38;
-      border-radius: 18px;
+      padding: 34px;
+      border: 1px solid #ffffff35;
+      border-radius: 20px;
       background: #172631;
       text-align: center;
-      box-shadow: 0 18px 60px #0008;
+      box-shadow: 0 20px 70px #0009;
     }
     .menu-card h1 {
       margin: 0 0 14px;
       font-size: clamp(26px, 5vw, 42px);
       line-height: 1.15;
     }
-    .menu-card p { color: #d7e2e9; line-height: 1.5 }
-    #startButton { width: auto; min-width: 180px; padding: 12px 24px; font-size: 17px }
-
+    .menu-card p { color: #d1e0e8; line-height: 1.55 }
+    #startButton {
+      width: auto;
+      min-width: 190px;
+      margin-top: 8px;
+      padding: 12px 25px;
+      font-size: 16px;
+    }
     @media (max-width: 600px) {
-      #shop { width: 170px; max-height: 42vh }
-      #help { max-width: 180px; font-size: 11px }
-      #hud { max-width: calc(100% - 190px) }
+      #shop { width: 175px; top: 12px; right: 12px }
+      #hud { top: 12px; left: 12px; min-width: 0; max-width: calc(100% - 195px); padding: 9px }
+      #help { left: 12px; bottom: 12px; max-width: 190px; font-size: 11px }
+      #message { bottom: 12px; font-size: 12px }
     }
   </style>
 </head>
@@ -132,22 +152,22 @@
     <div class="menu-card">
       <h1>Ducks_UK's Blocks, Triagnles, Spheres and Hexagon Sorting</h1>
       <p>
-        Sort each shape into the chute with its matching color.
-        Incorrect throws cause 45 extra shapes to rain down onto the pile!
+        Sort shapes into the chute matching their color. A wrong throw adds
+        45 shapes to the pile!
       </p>
       <p><b>WASD</b> move · <b>Mouse</b> look · <b>Click</b> pick up / throw · <b>Esc</b> release mouse</p>
       <button id="startButton">Start Game</button>
     </div>
   </div>
 
-  <div id="hud" class="panel"></div>
-  <div id="shop" class="panel">
-    <h3>🛠 Shop</h3>
+  <div id="hud"></div>
+  <div id="shop">
+    <h3>UPGRADES</h3>
     <div id="upgrades"></div>
   </div>
-  <div id="help" class="panel">
-    Aim at a shape and click to carry it. Aim at a color chute and click again to throw.
-    Match the shape's color to the chute!
+  <div id="help">
+    Aim at a shape and click to pick it up. The shape stays visible in your hand.
+    Aim at its matching color chute and click again to throw.
   </div>
   <div id="crosshair"></div>
   <div id="message">Welcome to the sorting yard!</div>
@@ -164,7 +184,6 @@
       { name: "Orange", hex: 0xff9b32 }
     ];
     const TYPES = ["Block", "Triangle", "Sphere", "Hexagon"];
-    const TYPE_COLORS = [0x35d05b, 0xf04444, 0x3488ff, 0xa755df, 0xff9b32];
 
     const state = {
       coins: 0,
@@ -198,40 +217,46 @@
     document.body.appendChild(renderer.domElement);
 
     scene.add(new THREE.HemisphereLight(0xe9f7ff, 0x667249, 2.2));
+
     const sun = new THREE.DirectionalLight(0xffffff, 2.6);
     sun.position.set(-12, 25, 12);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     scene.add(sun);
 
-    const mat = (color, extra = {}) =>
+    const makeMaterial = (color, extra = {}) =>
       new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...extra });
 
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(100, 100),
-      mat(0x62904d)
+      makeMaterial(0x62904d)
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.12;
     floor.receiveShadow = true;
     scene.add(floor);
 
-    // Terrain bumps around the play area.
+    // Low-poly hills frame the professional sorting yard.
     for (let i = 0; i < 34; i++) {
       const hill = new THREE.Mesh(
         new THREE.DodecahedronGeometry(1 + Math.random() * 2.6, 0),
-        mat(i % 2 ? 0x6f9650 : 0x7d9560, { flatShading: true })
+        makeMaterial(i % 2 ? 0x6f9650 : 0x7d9560, { flatShading: true })
       );
-      const a = i / 34 * Math.PI * 2;
-      hill.position.set(Math.cos(a) * (17 + Math.random() * 10), -0.35, Math.sin(a) * (17 + Math.random() * 10));
+      const angle = i / 34 * Math.PI * 2;
+      hill.position.set(
+        Math.cos(angle) * (17 + Math.random() * 10),
+        -0.35,
+        Math.sin(angle) * (17 + Math.random() * 10)
+      );
       hill.scale.y = 0.5 + Math.random();
       hill.castShadow = true;
       hill.receiveShadow = true;
       scene.add(hill);
     }
 
-    const wood = mat(0x83502d);
-    const metal = mat(0x3c4d59, { metalness: 0.2 });
+    const wood = makeMaterial(0x83502d);
+    const metal = makeMaterial(0x3c4d59, { metalness: 0.2 });
+
     function addBox(x, y, z, sx, sy, sz, material) {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material);
       mesh.position.set(x, y, z);
@@ -241,59 +266,43 @@
       return mesh;
     }
 
-    // Sorting area and backstop.
-    addBox(0, -0.02, -7, 21, 0.25, 21, mat(0x81846e));
+    // Sorting yard floor and rear boundary.
+    addBox(0, -0.02, -7, 21, 0.25, 21, makeMaterial(0x81846e));
     addBox(0, 1.2, -17.5, 21, 2.5, 0.4, wood);
 
-    // Five wide, colored target bins. Each bin has its own floor and side walls.
+    // Five color-coded sorting chutes.
     const chutes = [];
     const binWidth = 3.55;
     const binGap = 0.22;
     const totalWidth = 5 * binWidth + 4 * binGap;
     const startX = -totalWidth / 2 + binWidth / 2;
 
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < COLORS.length; i++) {
       const x = startX + i * (binWidth + binGap);
       const color = COLORS[i].hex;
-      const trimMat = mat(color, { emissive: color, emissiveIntensity: 0.15 });
+      const trim = makeMaterial(color, { emissive: color, emissiveIntensity: 0.14 });
+
       addBox(x, 0.18, -13, binWidth, 0.35, 4.5, metal);
-      addBox(x, 0.72, -15.05, binWidth, 1.1, 0.22, trimMat);
-      addBox(x - binWidth / 2, 0.72, -13, 0.18, 1.1, 4.2, trimMat);
-      addBox(x + binWidth / 2, 0.72, -13, 0.18, 1.1, 4.2, trimMat);
+      addBox(x, 0.72, -15.05, binWidth, 1.1, 0.22, trim);
+      addBox(x - binWidth / 2, 0.72, -13, 0.18, 1.1, 4.2, trim);
+      addBox(x + binWidth / 2, 0.72, -13, 0.18, 1.1, 4.2, trim);
 
       const label = new THREE.Mesh(
         new THREE.BoxGeometry(binWidth - 0.25, 0.42, 0.12),
-        mat(color, { emissive: color, emissiveIntensity: 0.3 })
+        makeMaterial(color, { emissive: color, emissiveIntensity: 0.25 })
       );
       label.position.set(x, 1.42, -15.02);
       scene.add(label);
 
       chutes.push({
         index: i,
-        x,
         minX: x - binWidth / 2 + 0.13,
         maxX: x + binWidth / 2 - 0.13,
-        minZ: -15.1,
-        maxZ: -10.75,
         color
       });
     }
 
-    // Shop stall off to the side.
-    addBox(14, 0.6, -1, 4, 0.25, 3, wood);
-    addBox(12.2, 2, 0, 0.22, 3, 0.22, wood);
-    addBox(15.8, 2, 0, 0.22, 3, 0.22, wood);
-    addBox(14, 3.5, 0, 4.1, 0.22, 0.22, wood);
-    addBox(14, 3.28, -0.8, 4.2, 0.25, 2.3, mat(0xd8483f));
-
-    const sign = new THREE.Mesh(
-      new THREE.BoxGeometry(2.9, 0.65, 0.15),
-      mat(0xffd258)
-    );
-    sign.position.set(14, 2.45, 0.05);
-    scene.add(sign);
-
-    // Shape factories. Shape color determines its correct chute.
+    // Shape geometry. Colors determine the correct chute.
     const geometryFor = [
       () => new THREE.BoxGeometry(0.7, 0.7, 0.7),
       () => new THREE.ConeGeometry(0.45, 0.9, 3),
@@ -308,10 +317,10 @@
       const color = COLORS[colorIndex].hex;
       const mesh = new THREE.Mesh(
         geometryFor[type](),
-        mat(color, { flatShading: type !== 2 })
+        makeMaterial(color, { flatShading: type !== 2 })
       );
       mesh.position.set(x, y, z);
-      mesh.rotation.set(Math.random() * 0.5, Math.random() * 6, Math.random() * 0.5);
+      mesh.rotation.set(0, 0, 0);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       scene.add(mesh);
@@ -322,18 +331,16 @@
         colorIndex,
         radius: type === 2 ? 0.42 : 0.5,
         velocity: new THREE.Vector3(),
-        spin: new THREE.Vector3(),
         held: false,
-        alive: true,
-        age: 0
+        alive: true
       };
       objects.push(object);
       return object;
     }
 
-    // Exactly 400 starting shapes: 80 of each color.
+    // 400 starter shapes: 80 for each color.
     for (let i = 0; i < 400; i++) {
-      const colorIndex = i % 5;
+      const colorIndex = i % COLORS.length;
       const type = Math.floor(Math.random() * 4);
       const x = (Math.random() - 0.5) * 11;
       const z = 1 + Math.random() * 8;
@@ -347,6 +354,7 @@
       pitch: -0.05,
       speed: 8
     };
+
     const keys = new Set();
     let gameStarted = false;
     let pointerLocked = false;
@@ -357,25 +365,19 @@
       camera.rotation.set(player.pitch, player.yaw, 0, "YXZ");
     }
 
-    function direction() {
-      const result = new THREE.Vector3();
-      camera.getWorldDirection(result);
-      return result.normalize();
+    function lookDirection() {
+      const direction = new THREE.Vector3();
+      camera.getWorldDirection(direction);
+      return direction.normalize();
     }
 
     document.addEventListener("keydown", event => {
       keys.add(event.code);
-      if (["KeyW", "KeyA", "KeyS", "KeyD", "Space"].includes(event.code)) {
+      if (["KeyW", "KeyA", "KeyS", "KeyD"].includes(event.code)) {
         event.preventDefault();
       }
     });
     document.addEventListener("keyup", event => keys.delete(event.code));
-
-    renderer.domElement.addEventListener("click", () => {
-      if (gameStarted && !pointerLocked && !held) {
-        renderer.domElement.requestPointerLock?.();
-      }
-    });
 
     document.addEventListener("pointerlockchange", () => {
       pointerLocked = document.pointerLockElement === renderer.domElement;
@@ -392,47 +394,52 @@
     const raycaster = new THREE.Raycaster();
     const screenCenter = new THREE.Vector2(0, 0);
 
-    function aimedObject() {
+    function findAimedObject() {
       raycaster.setFromCamera(screenCenter, camera);
       const meshes = objects
         .filter(object => object.alive && !object.held)
         .map(object => object.mesh);
+
       const hits = raycaster.intersectObjects(meshes, false);
       if (!hits.length || hits[0].distance > 8) return null;
       return objects.find(object => object.mesh === hits[0].object) || null;
     }
 
-    function getTargetChute(origin, dir) {
-      if (dir.z >= -0.05) return null;
-      const t = (-12.5 - origin.z) / dir.z;
-      if (t <= 0 || t > 35) return null;
-      const xAtBin = origin.x + dir.x * t;
-      return chutes.find(chute => xAtBin >= chute.minX && xAtBin <= chute.maxX) || null;
+    function findTargetChute(origin, direction) {
+      if (direction.z >= -0.05) return null;
+      const distance = (-12.5 - origin.z) / direction.z;
+      if (distance <= 0 || distance > 35) return null;
+
+      const xAtChute = origin.x + direction.x * distance;
+      return chutes.find(chute =>
+        xAtChute >= chute.minX && xAtChute <= chute.maxX
+      ) || null;
     }
 
-    function showMessage(text, delay = 2200) {
-      const message = document.querySelector("#message");
-      message.textContent = text;
+    function showMessage(text, duration = 2200) {
+      const element = document.querySelector("#message");
+      element.textContent = text;
       clearTimeout(showMessage.timer);
       showMessage.timer = setTimeout(() => {
-        message.textContent = held
-          ? "Carrying a shape — aim at a chute and click to throw."
+        element.textContent = held
+          ? "Carrying shape — aim at its matching chute and click to throw."
           : "Aim at a shape and click to pick it up.";
-      }, delay);
+      }, duration);
     }
 
     function addRainOfObjects() {
-      const count = 45;
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < 45; i++) {
         const type = Math.floor(Math.random() * 4);
         const colorIndex = Math.floor(Math.random() * COLORS.length);
         const x = (Math.random() - 0.5) * 13;
         const z = -1 + Math.random() * 11;
         const y = 11 + Math.random() * 19;
         const object = makeObject(type, colorIndex, x, y, z);
-        object.velocity.set((Math.random() - 0.5) * 2, -1 - Math.random() * 3, (Math.random() - 0.5) * 2);
-        object.spin.set(Math.random() * 5, Math.random() * 5, Math.random() * 5);
-        object.age = -Math.random() * 1.5;
+        object.velocity.set(
+          (Math.random() - 0.5) * 2,
+          -1 - Math.random() * 3,
+          (Math.random() - 0.5) * 2
+        );
       }
     }
 
@@ -441,16 +448,16 @@
 
       const object = held;
       const origin = camera.position.clone();
-      const dir = direction();
-      const target = getTargetChute(origin, dir);
-      const velocity = dir.multiplyScalar(18 * state.power);
+      const direction = lookDirection();
+      const target = findTargetChute(origin, direction);
+      const velocity = direction.multiplyScalar(18 * state.power);
+
       object.held = false;
       object.mesh.visible = true;
-      object.mesh.position.copy(origin).addScaledVector(velocity.clone().normalize(), 1.2);
+      object.mesh.position.copy(origin).addScaledVector(velocity.clone().normalize(), 1.25);
       object.velocity.copy(velocity);
-      object.spin.set(Math.random() * 8, Math.random() * 8, Math.random() * 8);
-      held = null;
 
+      held = null;
       lastShot = {
         object,
         targetIndex: target ? target.index : -1,
@@ -458,8 +465,8 @@
       };
 
       showMessage(target
-        ? `Thrown toward the ${COLORS[target.index].name} chute!`
-        : "No chute targeted — try aiming at a colored bin.");
+        ? `Thrown toward the ${COLORS[target.index].name} chute.`
+        : "Aim toward one of the colored chutes before throwing.");
     }
 
     function handleClick() {
@@ -470,22 +477,18 @@
         return;
       }
 
-      const object = aimedObject();
-      if (!object) {
-        if (!pointerLocked) renderer.domElement.requestPointerLock?.();
-        return;
-      }
+      const object = findAimedObject();
+      if (!object) return;
 
       held = object;
       object.held = true;
       object.velocity.set(0, 0, 0);
-      object.mesh.visible = false;
-      showMessage(`Picked up ${COLORS[object.colorIndex].name} ${TYPES[object.type]}. Aim at its matching chute and click.`);
+      object.mesh.visible = true;
+      showMessage(`Carrying ${COLORS[object.colorIndex].name} ${TYPES[object.type]}.`);
     }
 
     renderer.domElement.addEventListener("mousedown", event => {
-      if (event.button !== 0) return;
-      handleClick();
+      if (event.button === 0 && gameStarted) handleClick();
     });
 
     function save() {
@@ -507,18 +510,20 @@
     }
 
     function drawUI() {
-      const total = state.counts.reduce((a, b) => a + b, 0);
+      const total = state.counts.reduce((sum, count) => sum + count, 0);
       document.querySelector("#hud").innerHTML =
+        `<strong>DUCKS_UK SORTING YARD</strong><br>` +
         `🪙 ${state.coins} coins<br>` +
-        `✅ Sorted: ${state.sorted} &nbsp; ❌ Wrong: ${state.mistakes}<br>` +
-        `📦 Shapes remaining: ${total} &nbsp; | &nbsp; In yard: ${objects.filter(o => o.alive).length}`;
+        `✅ Sorted: ${state.sorted} &nbsp; ❌ Mistakes: ${state.mistakes}<br>` +
+        `📦 Starting stock left: ${total}`;
 
       const root = document.querySelector("#upgrades");
       root.innerHTML = "";
+
       for (const upgrade of upgrades) {
         const cost = upgradeCost(upgrade);
         const button = document.createElement("button");
-        button.textContent = `${upgrade.name} — ${cost} coins`;
+        button.textContent = `${upgrade.name} · ${cost} coins`;
         button.disabled = state.coins < cost;
         button.onclick = () => {
           if (state.coins < cost) return;
@@ -527,32 +532,29 @@
           if (upgrade.id === "capacity") state.capacity++;
           save();
           drawUI();
-          showMessage("Upgrade purchased!");
+          showMessage("Upgrade purchased.");
         };
         root.appendChild(button);
       }
     }
 
-    function landShot(shot) {
+    function finishShot(shot) {
       const object = shot.object;
       if (!object.alive) return;
 
-      // A throw counts as a chute attempt when it reaches the sorting-bin area.
-      if (object.mesh.position.z > -10.3 || object.mesh.position.y > 3) return;
-
-      const rightChute = shot.targetIndex === object.colorIndex;
-      if (rightChute) {
+      const correct = shot.targetIndex === object.colorIndex;
+      if (correct) {
         object.alive = false;
         scene.remove(object.mesh);
         state.counts[object.colorIndex] = Math.max(0, state.counts[object.colorIndex] - 1);
         state.sorted++;
         state.coins += 5;
-        showMessage(`Correct! ${COLORS[object.colorIndex].name} shape sorted! +5 coins`);
+        showMessage(`Correct ${COLORS[object.colorIndex].name} chute! +5 coins.`);
       } else {
         state.mistakes++;
         state.coins = Math.max(0, state.coins - 2);
         addRainOfObjects();
-        showMessage("Wrong chute! 45 more shapes are raining down onto the pile! 😱", 3000);
+        showMessage("Wrong chute! 45 extra shapes are falling onto the pile!", 3000);
       }
 
       lastShot = null;
@@ -562,15 +564,10 @@
     function physics(dt) {
       for (const object of objects) {
         if (!object.alive || object.held) continue;
-        object.age += dt;
 
         object.velocity.y -= 13 * dt;
         object.velocity.multiplyScalar(Math.pow(0.995, dt * 60));
         object.mesh.position.addScaledVector(object.velocity, dt);
-
-        object.mesh.rotation.x += object.spin.x * dt;
-        object.mesh.rotation.y += object.spin.y * dt;
-        object.mesh.rotation.z += object.spin.z * dt;
 
         const p = object.mesh.position;
         if (p.y < object.radius) {
@@ -581,34 +578,32 @@
           object.velocity.z *= 0.86;
         }
 
-        // Keep objects inside the main yard.
         p.x = THREE.MathUtils.clamp(p.x, -19, 19);
         p.z = THREE.MathUtils.clamp(p.z, -19, 17);
 
-        // Simple pile collisions: objects bounce and settle against nearby shapes.
-        for (let i = 0; i < 3; i++) {
-          const nearby = objects;
-          for (const other of nearby) {
-            if (other === object || !other.alive || other.held) continue;
-            const delta = object.mesh.position.clone().sub(other.mesh.position);
-            const minDist = object.radius + other.radius;
-            const d2 = delta.lengthSq();
-            if (d2 <= 0 || d2 >= minDist * minDist) continue;
+        // Simple pile collision response.
+        for (const other of objects) {
+          if (other === object || !other.alive || other.held) continue;
 
-            const d = Math.sqrt(d2);
-            const normal = delta.multiplyScalar(1 / d);
-            const overlap = minDist - d;
-            object.mesh.position.addScaledVector(normal, overlap * 0.55);
-            if (normal.y > 0.35 && object.velocity.y < 0) {
-              object.velocity.y *= -0.18;
-              if (Math.abs(object.velocity.y) < 0.6) object.velocity.y = 0;
-            } else {
-              object.velocity.addScaledVector(normal, 0.12);
-            }
+          const delta = object.mesh.position.clone().sub(other.mesh.position);
+          const minimumDistance = object.radius + other.radius;
+          const distanceSquared = delta.lengthSq();
+
+          if (distanceSquared <= 0 || distanceSquared >= minimumDistance ** 2) continue;
+
+          const distance = Math.sqrt(distanceSquared);
+          const normal = delta.multiplyScalar(1 / distance);
+          const overlap = minimumDistance - distance;
+          object.mesh.position.addScaledVector(normal, overlap * 0.55);
+
+          if (normal.y > 0.35 && object.velocity.y < 0) {
+            object.velocity.y *= -0.18;
+            if (Math.abs(object.velocity.y) < 0.6) object.velocity.y = 0;
+          } else {
+            object.velocity.addScaledVector(normal, 0.12);
           }
         }
 
-        // Remove settled objects that have fallen far outside play.
         if (p.y < -20) {
           object.alive = false;
           scene.remove(object.mesh);
@@ -617,11 +612,11 @@
 
       if (lastShot) {
         lastShot.timer += dt;
-        if (lastShot.timer > 0.45 &&
-            lastShot.object.mesh.position.z < -10.3) {
-          landShot(lastShot);
+        if (lastShot.timer > 0.45 && lastShot.object.mesh.position.z < -10.3) {
+          finishShot(lastShot);
         } else if (lastShot.timer > 5) {
-          lastShot = null;
+          // Resolve missed-bin throws as incorrect too.
+          finishShot(lastShot);
         }
       }
     }
@@ -645,14 +640,25 @@
 
       player.position.x = THREE.MathUtils.clamp(player.position.x, -20, 20);
       player.position.z = THREE.MathUtils.clamp(player.position.z, -5, 20);
-
-      // Keep the player above the terrain and outside the sorting bins.
       player.position.y = 1.75;
       updateCamera();
 
+      // Keep the carried shape visible in front of the camera, without spinning.
       if (held) {
-        held.mesh.position.copy(camera.position).addScaledVector(direction(), 1.35);
-        held.mesh.rotation.set(player.pitch * 0.5, player.yaw, 0);
+        const forwardVector = lookDirection();
+        const rightVector = new THREE.Vector3(1, 0, 0)
+          .applyQuaternion(camera.quaternion)
+          .normalize();
+        const upVector = new THREE.Vector3(0, 1, 0)
+          .applyQuaternion(camera.quaternion)
+          .normalize();
+
+        held.mesh.position.copy(camera.position)
+          .addScaledVector(forwardVector, 1.35)
+          .addScaledVector(rightVector, 0.48)
+          .addScaledVector(upVector, -0.38);
+
+        held.mesh.rotation.set(0.25, player.yaw, 0.12);
       }
     }
 
@@ -661,14 +667,15 @@
       document.querySelector("#mainMenu").remove();
       updateCamera();
       renderer.domElement.requestPointerLock?.();
-      showMessage("WASD to move. Click a shape, aim at its matching chute, then click again.");
+      showMessage("WASD to move. Click a shape to carry it; click again to throw.");
     });
 
     let previousTime = performance.now();
-    let uiTime = 0;
+    let uiTimer = 0;
 
     function animate(now) {
       requestAnimationFrame(animate);
+
       const dt = Math.min(0.03, Math.max(0, (now - previousTime) / 1000));
       previousTime = now;
 
@@ -676,10 +683,10 @@
       physics(dt);
       renderer.render(scene, camera);
 
-      uiTime += dt;
-      if (uiTime > 0.25) {
+      uiTimer += dt;
+      if (uiTimer > 0.25) {
         drawUI();
-        uiTime = 0;
+        uiTimer = 0;
       }
 
       if (Math.floor(now / 5000) !== Math.floor((now - dt * 1000) / 5000)) save();
